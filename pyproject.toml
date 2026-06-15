@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hwpx-filler"
+version = "0.1.0"
+description = "HWPX 양식 자동 채움 에이전트 — python-hwpx 기반 라이브러리 + MCP 서버"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "python-hwpx>=2.11",
+    "mcp>=1.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "python-docx>=1.1"]
+charts = ["matplotlib>=3.8"]
+extract = ["pypdf>=4", "python-docx>=1.1"]
+web = [
+    "matplotlib>=3.8",
+    "pypdf>=4",
+    "python-docx>=1.1",
+    "claude-agent-sdk>=0.2",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+hwpx-filler-mcp = "hwpx_filler.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hwpx_filler"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CLAUDE-HWP</title>
+<link rel="icon" type="image/svg+xml" href="/mascot.svg" />
+<!-- 아이콘: UIcons by Flaticon (https://www.flaticon.com/uicons) -->
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<!-- ===== 온보딩 마법사 ===== -->
+<div id="onboarding" class="hidden">
+  <div class="wizard">
+    <div class="head">
+      <div class="brand"><img src="/mascot.svg" class="brand-mascot" alt=""/> CLAUDE-HWP</div>
+      <div class="steps" id="wizSteps"></div>
+    </div>
+    <div class="body" id="wizBody"></div>
+    <div class="foot">
+      <span class="wiz-err" id="wizErr"></span>
+      <div class="foot-btns">
+        <button class="btn ghost" id="wizBack">이전</button>
+        <button class="btn" id="wizNext">다음</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 접속 인사말 ===== -->
+<div id="greeting" class="hidden">
+  <div class="greet-inner">
+    <img src="/mascot.svg" class="greet-mascot" alt=""/>
+    <h2 id="greetText">환영합니다</h2>
+    <div class="greet-dots"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- ===== 메인 앱 ===== -->
+<div id="app" class="hidden">
+  <nav class="nav-rail">
+    <div class="logo"><img src="/mascot.svg" class="mascot-sm" alt="CLAUDE-HWP"/></div>
+    <button class="tab active" data-tab="work" title="작업 — 양식을 채우고 편집합니다"><i class="fi fi-rr-file-edit"></i></button>
+    <button class="tab" data-tab="edit" title="수정 — 큰 미리보기에 메모를 붙여 고치기"><i class="fi fi-rr-comment-pen"></i></button>
+    <button class="tab" data-tab="dashboard" title="대시보드 — 토큰 사용량과 활동을 봅니다"><i class="fi fi-rr-chart-histogram"></i></button>
+    <button class="tab" data-tab="settings" title="설정 — 모델·어투·전역규칙·계정"><i class="fi fi-rr-settings-sliders"></i></button>
+    <div class="spacer"></div>
+    <button class="tab" id="themeBtn" title="테마 전환 — 라이트/다크"><i class="fi fi-rr-moon"></i></button>
+  </nav>
+
+  <div class="tabwrap">
+    <!-- 작업 탭 -->
+    <section class="tabpanel active" id="tab-work">
+      <aside class="sessions">
+        <div class="col-head"><h2>채팅</h2><button class="add" id="newSessBtn" title="새 채팅 (양식 업로드)"><i class="fi fi-rr-plus"></i></button></div>
+        <div id="sessionList"><span class="empty" style="padding:10px;display:block">아직 없음</span></div>
+      </aside>
+      <section class="chat">
+        <div class="chat-top">
+          <span class="title" id="chatTitle">양식을 업로드해 시작하세요</span>
+          <div class="acts">
+            <button class="iconbtn" id="webBtn" title="인터넷 사용 — 켜면 웹에서 자료·이미지를 찾아 내용에 반영하고 출처를 표기합니다 (끄면 사용 안 함)" disabled><i class="fi fi-rr-globe"></i></button>
+            <button class="iconbtn" id="imgBtn" title="이미지 첨부 — PNG·JPG 등을 문서에 삽입합니다" disabled><i class="fi fi-rr-picture"></i></button>
+            <button class="iconbtn" id="refBtn" title="참고문서 첨부 — PDF·DOCX·HWPX·TXT의 내용을 읽어 채움에 활용합니다" disabled><i class="fi fi-rr-clip"></i></button>
+            <button class="iconbtn" id="uploadBtn" title="양식 업로드 — 한글 양식(.hwpx)을 올려 새 채팅을 시작합니다"><i class="fi fi-rr-document"></i></button>
+          </div>
+        </div>
+        <div class="messages" id="messages">
+          <div class="empty" style="margin:auto;text-align:center;max-width:340px">
+            <img src="/mascot.svg" class="empty-mascot" alt=""/>
+            양식(.hwpx)을 업로드한 뒤, "지도교사 홍길동으로 채워줘", "분기 매출 그래프 넣어줘" 처럼 대화로 지시하세요.
+          </div>
+        </div>
+        <form class="composer" id="composer">
+          <textarea id="input" placeholder="지시를 입력하세요… (Enter 전송)" disabled></textarea>
+          <button type="submit" class="send" id="sendBtn" disabled><i class="fi fi-rr-paper-plane"></i></button>
+        </form>
+      </section>
+      <aside class="side">
+        <div class="block side-files">
+          <h3>첨부 이미지</h3><div id="imgList" class="thumbs"><span class="empty">없음</span></div>
+        </div>
+        <div class="block side-files"><h3>참고문서</h3><div id="refList"><span class="empty">없음</span></div></div>
+        <div class="block side-files"><h3>결과 파일</h3><div id="fileList"><span class="empty">아직 없음</span></div></div>
+        <div class="preview">
+          <h3>미리보기 <span class="prev-mode">PDF</span></h3>
+          <div class="prev-wrap">
+            <div class="prev-loading hidden" id="prevLoading"><div class="spin"></div><span>PDF 변환 중…</span></div>
+            <iframe id="preview" title="미리보기"></iframe>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 수정 탭 -->
+    <section class="tabpanel" id="tab-edit">
+      <div class="edit-wrap">
+        <div class="edit-toolbar">
+          <span class="edit-title" id="editTitle">수정할 채팅을 여세요</span>
+          <div class="edit-acts">
+            <button class="btn ghost" id="addMemoBtn" title="미리보기 위에 메모지를 추가합니다" disabled><i class="fi fi-rr-plus"></i> 메모</button>
+            <button class="btn" id="applyMemoBtn" title="붙인 메모대로 문서를 수정합니다" disabled><i class="fi fi-rr-magic-wand"></i> 메모대로 수정</button>
+          </div>
+        </div>
+        <div class="edit-stage" id="editStage">
+          <div class="prev-loading hidden" id="editLoading"><div class="spin"></div><span>PDF 변환 중…</span></div>
+          <iframe id="editPreview" title="미리보기"></iframe>
+          <div class="memo-layer" id="memoLayer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 대시보드 탭 -->
+    <section class="tabpanel" id="tab-dashboard">
+      <div class="page" id="dashPage"></div>
+    </section>
+
+    <!-- 설정 탭 -->
+    <section class="tabpanel" id="tab-settings">
+      <div class="page" id="settingsPage"></div>
+    </section>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".hwpx" hidden />
+<input type="file" id="refInput" accept=".pdf,.docx,.hwpx,.txt,.md,.csv" hidden />
+<input type="file" id="imgInput" accept="image/*" hidden />
+
+<!-- 드래그앤드롭 오버레이 -->
+<div id="dropOverlay" class="hidden">
+  <div class="drop-inner"><i class="fi fi-rr-cloud-upload-alt"></i><span>여기에 파일을 놓으세요</span></div>
+</div>
+<!-- 용도 선택 모달 -->
+<div id="dropModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>파일 용도 선택</h3>
+    <p class="desc">드롭한 파일을 각각 양식·참고문서·이미지 중 무엇으로 추가할지 고르세요.</p>
+    <div id="dropList"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="dropCancel">취소</button>
+      <button class="btn" id="dropConfirm"><i class="fi fi-rr-check"></i> 추가</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
