@@ -19,10 +19,18 @@ from matplotlib import font_manager  # noqa: E402
 
 # 한글 폰트 등록 (있는 것 중 첫 번째)
 _KOREAN_FONT_CANDIDATES = [
+    # macOS
     "/System/Library/Fonts/AppleSDGothicNeo.ttc",
     "/System/Library/Fonts/Supplemental/AppleGothic.ttf",
     "/Library/Fonts/AppleGothic.ttf",
-    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",  # Linux 대비
+    # Linux (apt: fonts-nanum / fonts-noto-cjk)
+    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumBarunGothic.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.otf",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    # 사용자 폰트
+    str(os.path.expanduser("~/.fonts/NanumGothic.ttf")),
 ]
 
 
